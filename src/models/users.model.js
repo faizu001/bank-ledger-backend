@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       match: [
-        /^[\w\-\.]+@([\w-]+\.)+[\w-]{2,}$/gm,
+        /^[\w\-\.]+@([\w-]+\.)+[\w-]{2,}$/,
         "Invalid email address",
       ],
     },
@@ -29,19 +29,27 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-userSchema.pre("save", async function () {
+
+// Hash password before save
+userSchema.pre("save", async function (next) {
+
   if (!this.isModified("password")) {
-    return;
+    return ;
   }
 
   const hash = await bcrypt.hash(this.password, 10);
+
   this.password = hash;
 
+ ;
 });
 
+
+// Compare password method
 userSchema.methods.comparePassword = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
+
 
 const userModel = mongoose.model("user", userSchema);
 
